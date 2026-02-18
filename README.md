@@ -10,7 +10,7 @@ The questions themselves are trivial. Any model answers them instantly. The barr
 
 Each question is split into fragments, each labeled with a language code and written in that language's script. You decode the combined sentence, then pick the correct answer from four options.
 
-- Score tracked across 4 questions
+- Score tracked across 10 questions
 - Final verdict: _Likely Bot_ or _Likely Human_
 
 ## Running
