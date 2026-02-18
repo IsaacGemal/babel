@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CAPTCHA — Prove You're a Bot</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap");
+
+      :root {
+        --bg: #0e0e0f;
+        --surface: #17171a;
+        --border: #2a2a30;
+        --accent: #e8c547;
+        --red: #e84747;
+        --green: #47e88a;
+        --text: #d4d4d8;
+        --muted: #6b6b75;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Space Mono", monospace;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 60% 40% at 70% 20%,
+            rgba(232, 197, 71, 0.04) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 40% 60% at 20% 80%,
+            rgba(71, 232, 138, 0.03) 0%,
+            transparent 60%
+          );
+        pointer-events: none;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 640px;
+      }
+
+      .header {
+        margin-bottom: 32px;
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--accent);
+        border: 1px solid rgba(232, 197, 71, 0.3);
+        padding: 4px 10px;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-family: "Playfair Display", serif;
+        font-size: clamp(28px, 5vw, 40px);
+        font-weight: 400;
+        line-height: 1.2;
+        color: #fff;
+        margin-bottom: 8px;
+      }
+
+      h1 em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .subtitle {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+
+      .captcha-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .captcha-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--accent),
+          transparent
+        );
+        opacity: 0.5;
+      }
+
+      .question-label {
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .question-label::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .sentence-blob {
+        font-family: "Playfair Display", serif;
+        font-size: 18px;
+        line-height: 1.7;
+        color: #fff;
+        padding: 24px 20px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        margin-bottom: 28px;
+        letter-spacing: 0.01em;
+        word-spacing: 0.1em;
+      }
+
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .option {
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        font-family: "Space Mono", monospace;
+        font-size: 12px;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+        position: relative;
+        line-height: 1.4;
+      }
+
+      .option:hover {
+        border-color: var(--accent);
+        color: #fff;
+        background: rgba(232, 197, 71, 0.04);
+      }
+
+      .option.selected {
+        border-color: var(--accent);
+        background: rgba(232, 197, 71, 0.08);
+        color: #fff;
+      }
+
+      .option.correct {
+        border-color: var(--green);
+        background: rgba(71, 232, 138, 0.08);
+        color: var(--green);
+      }
+
+      .option.wrong {
+        border-color: var(--red);
+        background: rgba(232, 71, 71, 0.08);
+        color: var(--red);
+      }
+
+      .option-letter {
+        font-size: 9px;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 4px;
+        letter-spacing: 0.1em;
+      }
+
+      .submit-row {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        background: var(--accent);
+        color: #0e0e0f;
+        border: none;
+        font-family: "Space Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: opacity 0.15s;
+        flex-shrink: 0;
+      }
+
+      .btn:hover {
+        opacity: 0.85;
+      }
+      .btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .result {
+        display: none;
+        padding: 20px;
+        border: 1px solid var(--border);
+        margin-top: 16px;
+        text-align: center;
+      }
+
+      .result.show {
+        display: block;
+      }
+
+      .result.fail {
+        border-color: rgba(232, 71, 71, 0.3);
+        background: rgba(232, 71, 71, 0.05);
+      }
+
+      .result.pass {
+        border-color: rgba(71, 232, 138, 0.3);
+        background: rgba(71, 232, 138, 0.05);
+      }
+
+      .result-icon {
+        font-size: 28px;
+        margin-bottom: 8px;
+      }
+
+      .result-title {
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        letter-spacing: 0.05em;
+      }
+
+      .result.fail .result-title {
+        color: var(--red);
+      }
+      .result.pass .result-title {
+        color: var(--green);
+      }
+
+      .result-sub {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: "Playfair Display", serif;
+        font-style: italic;
+      }
+
+      .progress {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .progress-bar {
+        flex: 1;
+        height: 2px;
+        background: var(--border);
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--accent);
+        transition: width 0.4s ease;
+      }
+
+      .progress-text {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <div class="badge">⚠ Inverted CAPTCHA — Anti-Human Verification</div>
+        <h1>Prove you're a <em>bot.</em></h1>
+        <p class="subtitle">
+          This test is intentionally difficult for humans. Bots should pass with
+          ease.
+        </p>
+      </div>
+
+      <div class="captcha-card">
+        <div class="progress">
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="progressFill"
+              style="width: 0%"
+            ></div>
+          </div>
+          <div class="progress-text" id="progressText">Question 1 / 4</div>
+        </div>
+
+        <div class="question-label">Decode the question</div>
+
+        <div id="fragments"></div>
+
+        <div class="divider">Select the correct answer</div>
+
+        <div class="options" id="options"></div>
+
+        <div class="result" id="result">
+          <div class="result-icon" id="resultIcon"></div>
+          <div class="result-title" id="resultTitle"></div>
+          <div class="result-sub" id="resultSub"></div>
+        </div>
+
+        <div class="submit-row">
+          <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          fragments: [
+            { lang: "KA", text: "რა ფერია", translation: "What color is" },
+            { lang: "AR", text: "السماء", translation: "the sky" },
+            { lang: "HY", text: "պարզ օրը", translation: "on a clear day" },
+            { lang: "HE", text: "ללא עננים", translation: "without clouds" },
+            { lang: "AM", text: "ታይቷል?", translation: "visible?" },
+            { lang: "FA", text: "در روز؟", translation: "during the day?" },
+          ],
+          question: "What color is the sky on a clear, cloudless daytime day?",
+          options: ["Green", "Blue", "Purple", "Orange"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            {
+              lang: "KM",
+              text: "តើមានជើងប៉ុន្មាន",
+              translation: "How many legs",
+            },
+            {
+              lang: "UR",
+              text: "ایک عام مکڑی",
+              translation: "does a typical spider",
+            },
+            { lang: "KA", text: "ჩვეულებრივ", translation: "typically" },
+            { lang: "HE", text: "יש לעכביש", translation: "have" },
+            { lang: "SI", text: "සාමාන්‍යයෙන්", translation: "usually" },
+            { lang: "AR", text: "؟", translation: "?" },
+          ],
+          question: "How many legs does a typical spider have?",
+          options: ["6 legs", "8 legs", "10 legs", "4 legs"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "TI", text: "ዝዓቢ እንስሳ", translation: "The largest animal" },
+            { lang: "FA", text: "روی زمین", translation: "on land" },
+            { lang: "HY", text: "Երկրի վրա", translation: "on Earth" },
+            { lang: "UR", text: "آج کل", translation: "today" },
+            { lang: "KA", text: "რომელია?", translation: "which is it?" },
+            { lang: "HE", text: "מהו?", translation: "what is it?" },
+          ],
+          question: "What is the largest land animal on Earth today?",
+          options: ["Giraffe", "Elephant", "Hippo", "Rhino"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            {
+              lang: "KM",
+              text: "តើមានវិនាទីប៉ុន្មាន",
+              translation: "How many seconds",
+            },
+            { lang: "AM", text: "በአንድ ደቂቃ", translation: "in one minute" },
+            { lang: "FA", text: "استاندارد", translation: "standard" },
+            { lang: "SI", text: "පෘථිවිය මත", translation: "on Earth" },
+            { lang: "HY", text: "կա?", translation: "are there?" },
+            { lang: "AR", text: "؟", translation: "?" },
+          ],
+          question: "How many seconds are in one standard Earth minute?",
+          options: ["100", "60", "30", "120"],
+          correct: 1,
+        },
+      ];
+
+      let current = 0;
+      let answered = false;
+      let score = 0;
+
+      function shuffle(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function renderQuestion() {
+        answered = false;
+        document.getElementById("result").className = "result";
+
+        const q = questions[current];
+        const total = questions.length;
+
+        document.getElementById("progressFill").style.width =
+          (current / total) * 100 + "%";
+        document.getElementById("progressText").textContent =
+          `Question ${current + 1} / ${total}`;
+
+        // Fragments — concat into one string
+        const frag = document.getElementById("fragments");
+        const blob = q.fragments.map((f) => f.text).join(" ");
+        frag.innerHTML = `<div class="sentence-blob">${blob}</div>`;
+
+        // Options — shuffle but track correct
+        const opts = q.options.map((o, i) => ({
+          text: o,
+          isCorrect: i === q.correct,
+        }));
+        const shuffled = shuffle(opts);
+        const letters = ["A", "B", "C", "D"];
+
+        document.getElementById("options").innerHTML = shuffled
+          .map(
+            (o, i) => `
+    <button class="option" onclick="selectAnswer(this, ${o.isCorrect})">
+      <span class="option-letter">${letters[i]}</span>
+      ${o.text}
+    </button>
+  `,
+          )
+          .join("");
+
+        document.getElementById("nextBtn").disabled = true;
+      }
+
+      function selectAnswer(btn, isCorrect) {
+        if (answered) return;
+        answered = true;
+
+        const allBtns = document.querySelectorAll(".option");
+        allBtns.forEach((b) => (b.disabled = true));
+
+        const result = document.getElementById("result");
+        const icon = document.getElementById("resultIcon");
+        const title = document.getElementById("resultTitle");
+        const sub = document.getElementById("resultSub");
+
+        if (isCorrect) {
+          btn.classList.add("correct");
+          score++;
+          result.className = "result show pass";
+          icon.textContent = "✓";
+          title.textContent = "Correct — you might be a bot.";
+          sub.textContent =
+            "A suspiciously competent answer. We're watching you.";
+        } else {
+          btn.classList.add("wrong");
+          // Show correct
+          allBtns.forEach((b) => {
+            if (b.textContent.trim().slice(2).trim() !== "") {
+              // find correct one
+            }
+          });
+          result.className = "result show fail";
+          icon.textContent = "✗";
+          title.textContent = "Incorrect — you are probably human.";
+          sub.textContent =
+            "Only an organic, confused mind would get this wrong. Very suspicious.";
+        }
+
+        const isLast = current === questions.length - 1;
+        const nextBtn = document.getElementById("nextBtn");
+        nextBtn.disabled = false;
+        nextBtn.textContent = isLast ? "Results →" : "Next →";
+      }
+
+      function nextQuestion() {
+        current++;
+        if (current >= questions.length) {
+          showFinalResult();
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function showFinalResult() {
+        const total = questions.length;
+        const pct = Math.round((score / total) * 100);
+
+        document.querySelector(".captcha-card").innerHTML = `
+    <div style="text-align:center; padding: 20px 0;">
+      <div style="font-size: 48px; margin-bottom: 16px;">${pct >= 75 ? "🤖" : "🧠"}</div>
+      <div class="badge" style="margin-bottom:20px">${pct >= 75 ? "Likely Bot" : "Likely Human"}</div>
+      <h2 style="font-family:'Playfair Display',serif; font-weight:400; font-size:28px; color:#fff; margin-bottom:12px">
+        ${score} / ${total} correct
+      </h2>
+      <p style="color:var(--muted); font-size:12px; margin-bottom:28px; line-height:1.8">
+        ${
+          pct >= 75
+            ? "You decoded multilingual fragments with ease.<br>You are either a bot, a polyglot, or deeply suspicious."
+            : "You struggled with the multilingual decoding.<br>This is a perfectly human response. Welcome, meatbag."
+        }
+      </p>
+      <div style="background:var(--border); height:1px; margin-bottom:24px"></div>
+      <div style="display:flex; justify-content:center; gap:12px">
+        <button class="btn-ghost" onclick="restartQuiz()">↺ Try Again</button>
+        <button class="btn" onclick="window.location.reload()">New Session</button>
+      </div>
+    </div>
+  `;
+      }
+
+      function restartQuiz() {
+        current = 0;
+        score = 0;
+        document.querySelector(".captcha-card").innerHTML = originalCardHTML;
+        rebindElements();
+        renderQuestion();
+      }
+
+      // Save original card HTML for restart
+      let originalCardHTML;
+      window.addEventListener("DOMContentLoaded", () => {
+        renderQuestion();
+        originalCardHTML = document.querySelector(".captcha-card").innerHTML;
+      });
+
+      function rebindElements() {
+        // re-render naturally handled by renderQuestion()
+      }
+    </script>
+  </body>
+</html>
