@@ -222,7 +222,9 @@
 
       .submit-row {
         display: flex;
+        align-items: center;
         justify-content: flex-end;
+        gap: 16px;
       }
 
       .btn {
@@ -248,52 +250,23 @@
         cursor: not-allowed;
       }
 
-      .result {
-        padding: 20px;
-        border: 1px solid transparent;
-        margin-top: 16px;
-        text-align: center;
-        visibility: hidden;
+      .result-text {
+        flex: 1;
+        font-size: 12px;
+        letter-spacing: 0.03em;
+        opacity: 0;
       }
 
-      .result.show {
-        visibility: visible;
+      .result-text.show {
+        opacity: 1;
       }
 
-      .result.fail {
-        border-color: rgba(232, 71, 71, 0.3);
-        background: rgba(232, 71, 71, 0.05);
-      }
-
-      .result.pass {
-        border-color: rgba(71, 232, 138, 0.3);
-        background: rgba(71, 232, 138, 0.05);
-      }
-
-      .result-icon {
-        font-size: 28px;
-        margin-bottom: 8px;
-      }
-
-      .result-title {
-        font-size: 14px;
-        font-weight: 700;
-        margin-bottom: 6px;
-        letter-spacing: 0.05em;
-      }
-
-      .result.fail .result-title {
-        color: var(--red);
-      }
-      .result.pass .result-title {
+      .result-text.pass {
         color: var(--green);
       }
 
-      .result-sub {
-        font-size: 11px;
-        color: var(--muted);
-        font-family: "Playfair Display", serif;
-        font-style: italic;
+      .result-text.fail {
+        color: var(--red);
       }
 
       .progress {
@@ -355,13 +328,8 @@
 
         <div class="options" id="options"></div>
 
-        <div class="result" id="result">
-          <div class="result-icon" id="resultIcon"></div>
-          <div class="result-title" id="resultTitle"></div>
-          <div class="result-sub" id="resultSub"></div>
-        </div>
-
         <div class="submit-row">
+          <div class="result-text" id="resultText"></div>
           <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>
             Next →
           </button>
@@ -554,7 +522,9 @@
 
       function renderQuestion() {
         answered = false;
-        document.getElementById("result").className = "result";
+        const resultText = document.getElementById("resultText");
+        resultText.className = "result-text";
+        resultText.textContent = "";
 
         const q = questions[current];
         const total = questions.length;
@@ -598,32 +568,17 @@
         const allBtns = document.querySelectorAll(".option");
         allBtns.forEach((b) => (b.disabled = true));
 
-        const result = document.getElementById("result");
-        const icon = document.getElementById("resultIcon");
-        const title = document.getElementById("resultTitle");
-        const sub = document.getElementById("resultSub");
+        const resultText = document.getElementById("resultText");
 
         if (isCorrect) {
           btn.classList.add("correct");
           score++;
-          result.className = "result show pass";
-          icon.textContent = "✓";
-          title.textContent = "Correct — you might be a bot.";
-          sub.textContent =
-            "A suspiciously competent answer. We're watching you.";
+          resultText.className = "result-text show pass";
+          resultText.textContent = "✓ Correct — you might be a bot.";
         } else {
           btn.classList.add("wrong");
-          // Show correct
-          allBtns.forEach((b) => {
-            if (b.textContent.trim().slice(2).trim() !== "") {
-              // find correct one
-            }
-          });
-          result.className = "result show fail";
-          icon.textContent = "✗";
-          title.textContent = "Incorrect — you are probably human.";
-          sub.textContent =
-            "Only an organic, confused mind would get this wrong. Very suspicious.";
+          resultText.className = "result-text show fail";
+          resultText.textContent = "✗ Incorrect — you are probably human.";
         }
 
         const isLast = current === questions.length - 1;
