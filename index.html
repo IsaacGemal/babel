@@ -42,7 +42,7 @@
         background:
           radial-gradient(
             ellipse 60% 40% at 70% 20%,
-            rgba(232, 197, 71, 0.04) 0%,
+            rgba(232, 197, 71, 0.08) 0%,
             transparent 60%
           ),
           radial-gradient(
@@ -249,15 +249,15 @@
       }
 
       .result {
-        display: none;
         padding: 20px;
-        border: 1px solid var(--border);
+        border: 1px solid transparent;
         margin-top: 16px;
         text-align: center;
+        visibility: hidden;
       }
 
       .result.show {
-        display: block;
+        visibility: visible;
       }
 
       .result.fail {
@@ -322,7 +322,6 @@
         letter-spacing: 0.1em;
         white-space: nowrap;
       }
-
     </style>
   </head>
   <body>
@@ -345,7 +344,7 @@
               style="width: 0%"
             ></div>
           </div>
-          <div class="progress-text" id="progressText">Question 1 / 4</div>
+          <div class="progress-text" id="progressText">Question 1 / 10</div>
         </div>
 
         <div class="question-label">Decode the question</div>
@@ -434,6 +433,108 @@
           ],
           question: "How many seconds are in one standard Earth minute?",
           options: ["100", "60", "30", "120"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "HE", text: "כמה ימים", translation: "How many days" },
+            { lang: "TI", text: "ኣብ ሓደ", translation: "in one" },
+            { lang: "KA", text: "კვირაში", translation: "week" },
+            { lang: "AR", text: "عادةً", translation: "usually" },
+            { lang: "SI", text: "තිබේද?", translation: "are there?" },
+            { lang: "FA", text: "در تقویم؟", translation: "in the calendar?" },
+          ],
+          question: "How many days are in one week?",
+          options: ["5", "7", "10", "6"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "AM", text: "ሰዎች የሚኖሩት", translation: "Humans live on" },
+            { lang: "KM", text: "នៅលើភពមួយណា", translation: "which planet" },
+            {
+              lang: "HY",
+              text: "արեգակնային համակարգում",
+              translation: "in the solar system",
+            },
+            { lang: "UR", text: "نظام شمسی میں", translation: "solar system" },
+            {
+              lang: "KA",
+              text: "რომელ პლანეტაზე?",
+              translation: "on which planet?",
+            },
+            { lang: "AR", text: "حاليًا؟", translation: "currently?" },
+          ],
+          question: "What planet do humans live on?",
+          options: ["Mars", "Earth", "Venus", "Jupiter"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "FA", text: "آب یخ زده", translation: "Frozen water" },
+            { lang: "TI", text: "ብእንግሊዝኛ", translation: "in English" },
+            { lang: "HE", text: "נקרא", translation: "is called" },
+            { lang: "SI", text: "කුමක්ද?", translation: "what?" },
+            { lang: "AM", text: "ምን ይባላል?", translation: "what is it called?" },
+            { lang: "KM", text: "ជាធម្មតា?", translation: "normally?" },
+          ],
+          question: "What is frozen water called?",
+          options: ["Steam", "Ice", "Frost", "Sleet"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            {
+              lang: "AR",
+              text: "كم عدد الأضلاع",
+              translation: "How many sides",
+            },
+            { lang: "HY", text: "ունի", translation: "does it have" },
+            { lang: "UR", text: "ایک مثلث", translation: "a triangle" },
+            { lang: "KA", text: "გეომეტრიაში?", translation: "in geometry?" },
+            { lang: "FA", text: "به طور معمول", translation: "typically" },
+            { lang: "TI", text: "ኣለዎ?", translation: "has?" },
+          ],
+          question: "How many sides does a triangle have?",
+          options: ["4", "3", "5", "6"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "KM", text: "សត្វឃ្មុំផលិត", translation: "Bees produce" },
+            {
+              lang: "HE",
+              text: "מה מייצרות",
+              translation: "what do they make",
+            },
+            { lang: "SI", text: "මී මැස්සන්", translation: "bees" },
+            {
+              lang: "AM",
+              text: "ምን ያመርታሉ?",
+              translation: "what do they produce?",
+            },
+            { lang: "HY", text: "որպես սնունդ", translation: "as food" },
+            { lang: "KA", text: "ბუნებრივად?", translation: "naturally?" },
+          ],
+          question: "What do bees produce?",
+          options: ["Wax", "Honey", "Silk", "Sugar"],
+          correct: 1,
+        },
+        {
+          fragments: [
+            { lang: "UR", text: "پانی ابلتا ہے", translation: "Water boils" },
+            { lang: "AR", text: "عند كم درجة", translation: "at what degree" },
+            { lang: "FA", text: "سلسیوس", translation: "Celsius" },
+            { lang: "KA", text: "ზღვის დონეზე?", translation: "at sea level?" },
+            {
+              lang: "HE",
+              text: "בגובה פני הים?",
+              translation: "at sea level?",
+            },
+            { lang: "TI", text: "ይፈልሕ?", translation: "does it boil?" },
+          ],
+          question: "What is the boiling point of water in Celsius?",
+          options: ["50°C", "100°C", "75°C", "200°C"],
           correct: 1,
         },
       ];
@@ -555,7 +656,7 @@
         ${
           pct >= 75
             ? "You decoded multilingual fragments with ease.<br>You are either a bot, a polyglot, or deeply suspicious."
-            : "You struggled with the multilingual decoding.<br>This is a perfectly human response. Welcome, meatbag."
+            : "You struggled with the multilingual decoding.<br>This is a perfectly human response. Welcome, human."
         }
       </p>
       <div style="background:var(--border); height:1px; margin-bottom:24px"></div>
